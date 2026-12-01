@@ -405,5 +405,24 @@ This is the intuition behind the recursion. Figures below.
 \subsection{Smoothing basics: Eilers \& Marx (1996)}
 
 
+\section{Dec 01, 2026}
+
+\subsection{Investigating holiday in December}
+
+There was no report between (17-12-2024; 14-01-2025) and (16-12-2025; 14-01-2026). The endpoints are open. 
+
+We want to see whether this will affect the nowcasting and whether the underestimation in Somalia around June is due to this. 
+
+To verify let's start easy
+
+\begin{itemize}
+    \item Make sure that the delay distribution is estimated from data that is not too much old to reach the holiday. 
+    \item Setup: Mature = D, and only 10 weeks for reporting delay windows.
+    
+\end{itemize}
+
+Result: the same. So it is not because of the holiday. It is probably because of a change in the recent reporting delay. 
+
+
 
 \end{document}

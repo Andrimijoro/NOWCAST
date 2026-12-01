@@ -28,10 +28,10 @@ N <- 15
 T_end <- T_start + N
 
 # Minimum cohort age for delay-model estimation
-M <- D+D/2
+M <- D
 
 ##Window for delay estimation
-W <- 15
+W <- 10
 
 ##Nowcast window
 NW <- D+5
