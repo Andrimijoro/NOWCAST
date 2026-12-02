@@ -448,6 +448,11 @@ A more general result is the \textbf{Local convex hull property}: a B-spline cur
     \includegraphics[width=0.5\linewidth]{Memo_plot/memo_lesson/spline_4.png}
 \end{figure}
 
+New update on the indexing for basis: use left no the middle. That is:
+
+\[B_{d,t_i} = \frac{t-t_{i}}{t_{i+d}-t_{i}}B_{d-1,{i}} + 
+                \frac{t_{i+d+1}-t}{t_{i+d+1}-t_{i}}B_{d-1,{i+1}}\]
+
 \subsection{Eilers and Marx (1996)}
 
 
