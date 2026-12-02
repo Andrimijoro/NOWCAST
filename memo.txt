@@ -18,6 +18,7 @@
 \usepackage{amsmath}
 \usepackage{subcaption} % in preamble
 \usepackage[a4paper, margin=1.5cm]{geometry}
+\usepackage{tcolorbox}
 
 \title{Research memo}
 \date{}
@@ -453,8 +454,53 @@ New update on the indexing for basis: use left no the middle. That is:
 \[B_{d,t_i} = \frac{t-t_{i}}{t_{i+d}-t_{i}}B_{d-1,{i}} + 
                 \frac{t_{i+d+1}-t}{t_{i+d+1}-t_{i}}B_{d-1,{i+1}}\]
 
+\subsection{Intuition behind Cox-de Boore recursion}
+
+Explain it geometrically 
+
 \subsection{Eilers and Marx (1996)}
 
+We want to do regression using B-spline. We have m points $(x_i,y_i)^T$. Regression with n B-splines $B_j$. The least square is:
+
+\[
+S = \sum_{i=1}^m \bigg[ y_i - \sum_{j=1}^n\alpha_j B_j(x_i) \bigg]^2
+\]
+
+If we assume the number of knots high, such that the fitted curve will show more variation than is justified by the data, then we can penalize S.
+
+\[
+S = \sum_{i=1}^m \bigg[ y_i - \sum_{j=1}^n\alpha_j B_j(x_i) \bigg]^2 +
+    \lambda \int_{x_{min}}^{x_{max}}\left\{ \sum_{j=1}^n\alpha_j B_j''(x_i) \right\}^2dx
+\]
+
+There is nothing special about the second order derivative, higher order could be used to penalize. 
+
+\begin{tcolorbox}[title=Recall, colback=blue!5, colframe=blue!50]
+
+Recall that the derivative of B-spline is
+
+\[
+h\sum_i\alpha_iB_i'(t,d) = - \sum \Delta \alpha_{i+1} B_i(t,d-1)
+\]
+
+with $\Delta \alpha_i = \alpha_i-\alpha_{i-1}$ and h the distance between knots
+
+Second derivative can easily be derived by induction.
+
+\end{tcolorbox}
+
+The paper suggests penalizing using the higher order of difference of coefficients.
+
+\begin{equation}
+    S = \sum_{i=1}^m \bigg[ y_i - \sum_{j=1}^n\alpha_j B_j(x_i) \bigg]^2 +
+    \lambda \sum_{j=k+1}^n\left(  \Delta^k \alpha_j \right) ^2
+    \label{eq:5}
+\end{equation}
+
+
+The paper shows that the coefficients difference approximates quite well the integration penalty even in the second order. (I did the proof on paper). 
+
+So \autoref{eq:5} shows how P-spline works. A lot better than havink k-th derivative anyways.
 
 
 \end{document}
