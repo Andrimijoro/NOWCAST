@@ -376,18 +376,18 @@ B-spline is attractive for non-parametric modelling.
 Reminder of what B-splines are: Polynomial pieces connected in a \textbf{special way}. What we need to specify is the degree of the B-Spline. For example a B-Spline of degree 1 is two linear pieces (one going up and another going down) joined at one knot (where it has a value of 1), hence we have 2 boundary knots and 1 intermediary knot. Each knots except the two at the extreme boundary have overlapping basis. These act as weight when joining the control points P1 and P2 at these knots ($\alpha P_2 + (1-\alpha)P_1$). The B-spline takes the place of $\alpha$ here. 
 Mathematically the B-spline of degree 1 starting at knot $t_i$ is
 
-\[N_{1,t_i} = \frac{t-t_i}{t_{i+1}-t_i}N_{0,t_i} + 
-                \frac{t-t_{i+2}}{t_{i+2}-t_{i+1}}N_{0,t_{i+1}}\]
+\[B_{1,t_i} = \frac{t-t_{i-1}}{t_{i}-t_{i-1}}B_{0,t_{i-1}} + 
+                \frac{t_{i}-t}{t_{i+1}-t_{i}}B_{0,t_{i}}\]
 
-where $N_{0,t_i}$ and $N_{0,t_{i+1}}$ are step functions and B-spline of degree 0. 
+where $B_{0,t_i}$ and $B_{0,t_{i-1}}$ are step functions and B-spline of degree 0. 
 
 We follow the same logic for B-Spline of degree 2. However we have quadratic pieces joined at 3 knots. They must have the same first derivatives but not the same second derivatives. To understand the intuition between degree 2 we need to go from what we stated before. The degree 1 joins two control points with a straight line. The problem with this is that at a joining knot, it has a pointy edge. How to smooth this out? If we have a segment $P_1P_2$ and $P_2P_3$ then at $P_2$ it is pointy. Take one point in $P_1P_2$. Say A. From this point instead of keeping the direction $A_2P_2$ and suddenly changing direction at $P_2$, we take one point in $P_2P_3$, say B, we gradually change the direction $AP_2$ to B to make the path parabolically. It can also be considered as a point in segment $A(t)B(t)$ where $A(t)$ moves in a constant speed from $A$ to $P_2$ and $B(t)$ from $P_2$ to $B$. Then $C(t)$ from  $A(t)$ to $B(t)$. 
 
 So Degree 1: $A(t) = (1-t)P_1 + tP_2$
 Degree 2: $C(t) = (1-t)A(t)+tB(t)$
 
-\[N_{2,t_i} = \frac{t-t_i}{t_{i+1}-t_i}N_{1,t_i} + 
-                \frac{t-t_{i+2}}{t_{i+2}-t_{i+1}}N_{1,t_{i+1}}\]
+\[B_{2,t_i} = \frac{t-t_{i-1}}{t_{i}-t_{i-1}}B_{1,t_{i-1}} + 
+                \frac{t_{i}-t}{t_{i+1}-t_{i}}B_{1,t_{i}}\]
 
 This is the intuition behind the recursion. Figures below. 
 
@@ -422,6 +422,33 @@ To verify let's start easy
 \end{itemize}
 
 Result: the same. So it is not because of the holiday. It is probably because of a change in the recent reporting delay. 
+
+\section{Dec 02, 2026}
+
+\subsection{Additional smoothing}
+
+As said above, the basis serve as weights to the control point $P_i$. Between $P_i$ and $P_{i+d}$ (or more accurately the knots $t_i$ and $t_{i+1}$) the sum of the weight should always be equal to 1 for B-spline of degree d.
+
+The B-spline curve is just 
+\[
+    C(t) = \sum_{i=o}^n B_{d}(t_i)P_i
+\]
+
+where $B_{d}$ is the B-spline of degree d. (Illustration of this bellow) 
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Memo_plot/memo_lesson/spline_3.png}
+\end{figure}
+
+A more general result is the \textbf{Local convex hull property}: a B-spline curve of degree d on any given knot interval is contained within the convex hull of its d+1 \textbf{active} control points. (Illustration of this bellow) 
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Memo_plot/memo_lesson/spline_4.png}
+\end{figure}
+
+\subsection{Eilers and Marx (1996)}
 
 
 
