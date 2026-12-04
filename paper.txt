@@ -1,0 +1,918 @@
+\documentclass{article}
+
+
+
+\usepackage{arxiv}
+
+\usepackage[utf8]{inputenc} % allow utf-8 input
+\usepackage[T1]{fontenc}    % use 8-bit T1 fonts
+\usepackage{hyperref}       % hyperlinks
+\usepackage{url}            % simple URL typesetting
+\usepackage{booktabs}       % professional-quality tables
+\usepackage{amsfonts}       % blackboard math symbols
+\usepackage{nicefrac}       % compact symbols for 1/2, etc.
+\usepackage{microtype}      % microtypography
+\usepackage{lipsum}		% Can be removed after putting your text content
+\usepackage{graphicx}
+\usepackage{natbib}
+\usepackage{doi}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usetikzlibrary{decorations.pathreplacing}
+\usepackage{amsmath}
+\usepackage{subcaption} % in preamble
+
+
+\title{Empirical Bayes estimation of occurred but not reported conflict events: Gamma-Poisson process nowcasting.}
+
+\date{September 9, 1985}	% Here you can change the date presented in the paper title
+\date{} 					% Or removing it
+
+\author{ \href{https://orcid.org/0000-0000-0000-0000}{\includegraphics[scale=0.06]{orcid.pdf}\hspace{1mm}Faniry A. Razakason}\thanks{Corresponding author.} \\
+	Institute of Statistics\\
+	Ludwig-Maximilians-University Munich\\
+	München, Germany \\
+	\texttt{faniry.razakason@stat.uni-muenchen.de} \\
+	%% examples of more authors
+    \And
+	\href{https://orcid.org/0000-0000-0000-0000}{\includegraphics[scale=0.06]{orcid.pdf}\hspace{1mm} Göran Kauermann} \\
+	Institute of Statistics\\
+	Ludwig-Maximilians-University Munich\\
+	München, Germany \\
+	\texttt{goeran.kauermann@stat.uni-muenchen.de} \\
+}
+
+% Uncomment to remove the date
+%\date{}
+
+% Uncomment to override  the `A preprint' in the header
+%\renewcommand{\headeright}{Technical Report}
+%\renewcommand{\undertitle}{Technical Report}
+\renewcommand{\shorttitle}{\textit{arXiv} Template}
+
+%%% Add PDF metadata to help others organize their library
+%%% Once the PDF is generated, you can check the metadata with
+%%% $ pdfinfo template.pdf
+\hypersetup{
+pdftitle={A template for the arxiv style},
+pdfsubject={q-bio.NC, q-bio.QM},
+pdfauthor={David S.~Hippocampus, Elias D.~Striatum},
+pdfkeywords={First keyword, Second keyword, More},
+}
+
+
+\begin{document}
+%\maketitle
+
+% \begin{abstract}
+%     Near-real-time conflict event data are subject to reporting delays, resulting in systematic underestimation of recent conflict activity. These delays exhibit substantial heterogeneity across countries and event types, posing challenges for timely inference and conflict monitoring. We develop a probabilistic nowcasting framework that combines a discrete-time survival model for reporting delays with an empirical-Bayes Gamma–Poisson model for conflict-event counts. Event-type-specific reporting probabilities are estimated from historical data and incorporated into the observation model to account for incomplete reporting. The Gamma prior on the underlying event intensity is estimated by matching moments from historical observations, while conjugate Bayesian updating provides estimates of unreported events and their posterior predictive distributions. We apply the framework to historical releases of the Armed Conflict Location \& Event Data Project (ACLED), examining its performance across countries and event types. The results reveal substantial heterogeneity in nowcasting accuracy. While the model captures important changes in conflict intensity in some settings, unstable reporting patterns can lead to considerable estimation errors. These findings demonstrate the potential of empirical-Bayes nowcasting for correcting reporting-induced incompleteness in conflict data, while highlighting the importance of adequately modeling heterogeneity and temporal variation in reporting mechanisms.
+% \end{abstract}
+
+\section{Introduction}
+
+
+Timely and reliable information on armed conflict is essential for monitoring ongoing violence, assessing conflict dynamics, and informing early warning systems. Several conflict event datasets provide regularly updated information, including the Uppsala Conflict Data Program (UCDP) Candidate Events Dataset and the Armed Conflict Location \& Event Data Project (ACLED) \cite{hegre2020introducing,raleigh2010introducing}. While these datasets facilitate near-real-time analysis, their most recent observations may be incomplete. An important source of this incompleteness is reporting delay, defined as the time elapsed between the occurrence of an event and its first inclusion in the database. Consequently, event counts for recent periods may underestimate the number of events that will eventually be recorded, potentially creating misleading patterns in the observed evolution of conflict.
+
+Recent research has demonstrated that reporting delays in conflict event data are not random but exhibit systematic heterogeneity. In particular, \cite{razakason2026assessing} show that reporting delays in ACLED vary considerably across countries and event types and are associated with several event-level, geographical, and contextual characteristics. These findings suggest that the incompleteness of recent conflict observations follows identifiable patterns that can be modeled statistically. Ignoring these patterns may distort assessments of current conflict intensity, especially when reporting mechanisms differ substantially across countries or types of violence.
+
+One possible response to reporting delays is to restrict analyses to sufficiently old observations, allowing additional time for events to enter the database. Although this may reduce incompleteness, it comes at the cost of timeliness and is therefore unsuitable for applications requiring up-to-date information. In particular, conflict monitoring and early warning systems require estimates of current conditions before reporting is complete. This motivates the use of nowcasting methods, which aim to estimate the number of events that have already occurred but have not yet been reported.
+
+The statistical treatment of delayed reporting has a long history, particularly in insurance and epidemiological surveillance. An early contribution by \cite{lawless1994adjustments} develops methods for estimating events that have occurred but remain unreported, while accounting for variation in reporting delays. Subsequent approaches have adopted different statistical frameworks. For example, regression-based methods estimate reporting completeness and incorporate it into models for event counts \cite{schneble2021nowcasting}, while other approaches model the observed reporting triangle directly \cite{deNicola2022regional}. Bayesian frameworks provide an alternative by specifying probabilistic models for the underlying event counts and reporting processes, allowing inference on unreported events and the associated predictive uncertainty \cite{hoehle2014bayesian,stoner2020multivariate}.
+
+Despite these methodological developments, the application of reporting-delay nowcasting to conflict event data remains largely unexplored. Although conflict forecasting has received considerable attention, predicting events that have not yet occurred is distinct from estimating events that have already taken place but remain absent from the available data. To our knowledge, no established framework has explicitly addressed this latter problem using successive releases of near-real-time conflict event datasets.
+
+In this paper, we develop a nowcasting framework for conflict event counts based on historical ACLED data releases. We model reporting delays using a discrete-time survival framework that accommodates  across event types \textbf{(Faniry : the integration of other covariates comes with the problem of sparsity, this requires some modeling strategies)}. The resulting reporting probabilities are incorporated into an empirical-Bayes Gamma--Poisson (GP) model to estimate the number of events that have occurred but have not yet entered the database. The proposed approach provides estimates of recent conflict intensity together with measures of predictive uncertainty, offering a statistical basis for correcting reporting-induced incompleteness in near-real-time conflict monitoring.
+
+
+
+\section{Data}
+
+
+We rely on ACLED data in this study because it is, to the best of our knowledge, the only human-coded conflict event dataset that is updated on a weekly basis. This high-frequency update structure makes ACLED particularly suitable for studying reporting dynamics in near real time. Moreover, existing literature has already documented the presence of systematic reporting delays in ACLED, which further motivates its use as the empirical foundation for our nowcasting framework.
+
+In order to recover the time at which events are first recorded in the database—and thereby trace the evolution of reporting over time—we construct a rolling panel of ACLED releases. Specifically, we download the full dataset on a weekly basis, starting from 2024-06-30 up to xxxx. This repeated cross-sectional collection allows us to observe how individual events enter the database over successive releases, providing the necessary structure to empirically identify and model the reporting delay process.
+
+Figure  illustrates the number of conflict events occurring between 2024-01-01 and 2024-06-29, aggregated on a weekly basis using two different ACLED dataset extractions: one downloaded on 2024-06-30 and another on 2024-12-29. Although both datasets refer to the same underlying reference period, the reported number of events differs across releases, particularly for more recent weeks closer to the end of the window.
+
+This divergence reflects the presence of reporting delays: events that occurred within the same time period are progressively added to the database over subsequent updates. The difference between the two counts can therefore be interpreted as the volume of delayed or not-yet-reported conflict events at the time of the earlier extraction, and thus represents the component that must be accounted for in a nowcasting framework.
+
+As an illustration, for the week of 2024-06-17, the dataset downloaded on 2024-06-30 reports 445 conflict events, whereas the later extraction on 2024-12-29 records the same value of 445 events.
+
+
+\section{Notation and nowcasting framework}
+
+Let $t \in \{0,1,\ldots,T\}$ index event time, where $0$ denotes the earliest observation period and $T$ the observation time, corresponding to the date of the most recent data extraction. As the database is updated weekly, successive extractions provide different snapshots, hereafter referred to as vintages, of the reported events. We therefore consider time in discrete weekly intervals, with $t$ indexing the week of occurrence. Let $n_{t,d}$ denote the number of events occurring in week $t$ and first reported with a delay of $d$ weeks, i.e., in week $t+d$.
+
+Let $N_t$ denote the total number of events occurring in week $t$ that are eventually recorded in the database, such that
+\[
+    N_t = \sum_{d=0}^{\infty} n_{t,d}.
+\]
+Assuming that reporting is complete after $L$ weeks, we have
+\[
+    N_t = \sum_{d=0}^{L} n_{t,d}.
+\]
+Determining $N_t$ therefore requires observing the complete vector of reporting counts
+\[
+    \mathbf{n}_t =
+    (n_{t,0}, n_{t,1}, \ldots, n_{t,L})^\top.
+\]
+At observation time $T$, however, only reporting counts satisfying $t+d \leq T$ are observable. Consequently, $\mathbf{n}_t$ is fully observed only for $t \leq T-L$. We denote the cumulative number of events occurring in week $t$ and reported by time $T$ by
+\[
+    C_t = \sum_{d=0}^{\min\{T-t,L\}} n_{t,d}.
+\]
+Under the reporting completeness assumption, $C_t=N_t$ for $t\leq T-L$, whereas for more recent weeks, $C_t$ constitutes a partial observation of $N_t$. For our analysis, we restrict attention to the most recent $H+1$ weeks, subject to data availability, i.e.,
+$t \in \{\max(0,T-H),\ldots,T\}$.
+
+Figure~\ref{fig:reporting_triangle} illustrates the resulting reporting triangle. The lower, unshaded region contains the observed reporting counts, while the upper, shaded region corresponds to events that have occurred but have not yet been reported by time $T$. The objective of nowcasting is to estimate these unobserved counts from the available data and thereby recover the total event counts $N_t$ for incompletely reported weeks.
+
+To account for incomplete reporting, we model the distribution of reporting delays. Let $p_{t,d}$ denote the probability that an event occurring in week $t$ is first reported with a delay of $d$ weeks. The corresponding probability vector is given by
+\[
+    \mathbf{p}_t =
+    (p_{t,0},\ldots,p_{t,L})^\top,
+    \qquad
+    \sum_{d=0}^{L} p_{t,d}=1.
+\]
+We define the reporting completeness for week $t$ at observation time $T$ as
+\[
+    \rho_t = \sum_{d=0}^{\min\{T-t,L\}} p_{t,d},
+\]
+which represents the probability that an event occurring in week $t$ has been reported by time $T$.
+
+Assuming that events occurring in week $t$ are independently reported by time $T$ with probability $\rho_t$, the observed count satisfies
+\begin{equation}
+    C_t \mid N_t,\rho_t
+    \sim \operatorname{Bin}(N_t,\rho_t).
+    \label{eq:bin}
+\end{equation}
+
+To account for heterogeneity in reporting delays, we estimate the reporting probabilities using a discrete-time survival model, described in the following subsection.
+
+\begin{figure}[htbp]
+\centering
+
+\resizebox{0.95\linewidth}{!}{%
+\begin{tikzpicture}[
+    x=1.95cm,
+    y=0.82cm,
+    count/.style={
+        font=\footnotesize,
+        inner sep=0pt
+    },
+    tick/.style={
+        font=\footnotesize
+    },
+    annotation/.style={
+        font=\footnotesize,
+        text=black!65
+    }
+]
+
+% ============================================
+% 1. UNOBSERVED REGION
+% ============================================
+
+% Boundary lies between, rather than through,
+% the observed count entries.
+
+\fill[gray!12]
+    (0.20,7.45) --
+    (5.55,7.45) --
+    (5.55,2.10) -- cycle;
+
+% Reporting boundary
+\draw[
+    black!65,
+    line width=0.7pt
+]
+    (0.20,7.45) -- (5.55,2.10);
+
+% ============================================
+% 2. AXES
+% ============================================
+
+% Vertical axis
+\draw[black!75, line width=0.6pt]
+    (-0.55,-0.35) -- (-0.55,7.55);
+
+% Horizontal axis
+\draw[black!75, line width=0.6pt]
+    (-0.55,-0.35) -- (5.65,-0.35);
+
+% Axis titles
+\node[
+    font=\small,
+    rotate=90
+] at (-1.95,3.5)
+    {Event time};
+
+\node[
+    font=\small
+] at (2.5,-1.30)
+    {Reporting delay};
+
+% ============================================
+% 3. VERTICAL AXIS LABELS
+% ============================================
+
+\node[tick, anchor=east] at (-0.72,7)
+    {$T$};
+
+\node[tick, anchor=east] at (-0.72,6)
+    {$T-1$};
+
+\node[tick, anchor=east] at (-0.72,5)
+    {$t$};
+
+\node[tick, anchor=east] at (-0.72,3)
+    {$T-D+1$};
+
+\node[tick, anchor=east] at (-0.72,2)
+    {$T-D$};
+
+\node[tick, anchor=east] at (-0.72,0)
+    {$0$};
+
+% ============================================
+% 4. HORIZONTAL AXIS LABELS
+% ============================================
+
+\node[tick] at (0,-0.72) {$0$};
+\node[tick] at (1,-0.72) {$1$};
+\node[tick] at (2,-0.72) {$T-t$};
+\node[tick] at (3,-0.72) {$\cdots$};
+\node[tick] at (4,-0.72) {$L-1$};
+\node[tick] at (5,-0.72) {$L$};
+
+% ============================================
+% 5. REPORTING COUNTS
+% ============================================
+
+% Row: T
+\node[count] at (0,7)
+    {$n_{T,0}$};
+
+% Row: T-1
+\node[count] at (0,6)
+    {$n_{T-1,0}$};
+
+\node[count] at (1,6)
+    {$n_{T-1,1}$};
+
+% Row: t
+\node[count] at (0,5)
+    {$n_{t,0}$};
+
+\node[count] at (1,5)
+    {$n_{t,1}$};
+
+\node[count] at (2,5)
+    {$n_{t,T-t}$};
+
+% Intermediate rows
+\node[count] at (0,4) {$\vdots$};
+\node[count] at (1,4) {$\vdots$};
+
+% Row: T-D+1
+\node[count] at (0,3)
+    {$n_{T-L+1,0}$};
+
+\node[count] at (1,3)
+    {$n_{T-L+1,1}$};
+
+\node[count] at (2.7,3)
+    {$\cdots$};
+
+\node[count] at (4,3)
+    {$n_{T-L+1,L-1}$};
+
+% Row: T-D
+\node[count] at (0,2)
+    {$n_{T-L,0}$};
+
+\node[count] at (1,2)
+    {$n_{T-L,1}$};
+
+\node[count] at (2.7,2)
+    {$\cdots$};
+
+\node[count] at (4,2)
+    {$n_{T-L,L-1}$};
+
+\node[count] at (5,2)
+    {$n_{T-L,L}$};
+
+% Earlier rows
+\node[count] at (0,1) {$\vdots$};
+\node[count] at (1,1) {$\vdots$};
+\node[count] at (4,1) {$\vdots$};
+\node[count] at (5,1) {$\vdots$};
+
+% Row: 0
+\node[count] at (0,0)
+    {$n_{0,0}$};
+
+\node[count] at (1,0)
+    {$n_{0,1}$};
+
+\node[count] at (2.7,0)
+    {$\cdots$};
+
+\node[count] at (4,0)
+    {$n_{0,L-1}$};
+
+\node[count] at (5,0)
+    {$n_{0,L}$};
+
+% ============================================
+% 6. REGION ANNOTATIONS
+% ============================================
+
+% Observed region
+\node[
+    annotation,
+    font=\small
+] at (2.65,0.95)
+    {\textbf{Observed}};
+
+% Unobserved region
+\node[
+    annotation,
+    align=center
+] at (4.05,6.3)
+    {\textbf{Not yet observed}};
+
+\end{tikzpicture}%
+}
+
+\caption{
+Schematic representation of the reporting triangle
+at observation time $T$.
+Each entry $n_{t,d}$ denotes the number of
+events occurring at time $t$ and reported
+with delay $d$.
+Only entries satisfying $t+d\leq T$
+are observable.
+For $t\leq T-L$, the reporting counts
+are fully observed up to the maximum delay $L$.
+}
+\label{fig:reporting_triangle}
+
+\end{figure}
+
+
+\subsection{Reporting delay distribution}
+\label{subsec:reporting_delay}
+We model reporting delays using a discrete-time reverse hazard
+framework that accommodates event-specific and contextual
+covariates. Unlike the conventional forward hazard, which
+conditions on events not yet reported, the reverse hazard
+conditions on events reported by a given delay. This formulation
+is particularly suitable for right-truncated reporting data,
+as the corresponding risk sets can be constructed from
+observed events.
+
+Let $D_i$ denote the reporting delay of event $i$, $k_i$ its
+event type, and $\mathbf{x}_i$ the vector of additional
+event-specific and contextual covariates. We define the
+discrete-time reverse reporting hazard as
+\begin{equation}
+    \pi_i(d)
+    =
+    P(D_i=d \mid D_i\leq d,k_i,\mathbf{x}_i),
+    \label{eq:reporting_hazard}
+\end{equation}
+that is, the conditional probability that event $i$ is first
+reported at delay $d$, given that it has been reported by
+delay $d$ and conditional on its covariates.
+
+We model the reverse hazard using a complementary log-log link,
+\begin{equation}
+    \log\left[-\log(1-\pi_i(d))\right]
+    =
+    \eta_i(d),
+    \label{eq:cloglog}
+\end{equation}
+with additive predictor
+\begin{equation}
+    \eta_i(d)
+    =
+    b(d,k_i)
+    +
+    g(\mathbf{x}_i).
+    \label{eq:delay_predictor}
+\end{equation}
+The term $b(d,k_i)$ specifies an event-type-specific baseline
+effect, modeled as a smooth function of reporting delay.
+The function $g(\mathbf{x}_i)$ accounts for additional covariate
+effects through linear and smooth terms within a generalized
+additive model (GAM) framework
+\citep{wood2017generalized,hastie1986generalized}.
+Since $\pi_i(0)=1$ whenever $P(D_i=0\mid k_i,\mathbf{x}_i)>0$,
+the model is fitted for delays $d=1,\ldots,L$.
+
+Under the assumption that reporting is complete after $L$
+weeks, the cumulative reporting probability can be recovered
+from the reverse hazard as
+\begin{equation}
+    F_i(d)
+    =
+    P(D_i\leq d\mid k_i,\mathbf{x}_i)
+    =
+    \prod_{j=d+1}^{L}
+    \left(1-\pi_i(j)\right).
+    \label{eq:cumulative_reporting}
+\end{equation}
+This probability characterizes the reporting completeness
+at delay $d$ conditional on the event characteristics.
+\subsection{Nowcasting}
+\label{subsec:gamma_poisson}
+
+The objective of nowcasting is to estimate the number of events
+that have occurred but have not yet been reported. To this end,
+we combine the observation model in \autoref{eq:bin} with the
+reporting probabilities derived in the previous subsection.
+
+Assume that $N_t \sim \operatorname{P}(\lambda_t)$, where
+$\lambda_t$ denotes the underlying event intensity. We model
+its temporal variation through a smooth function $f(t)$,
+such that
+\begin{equation}
+    \mathbb{E}(N_t) = \lambda_t = \exp(f(t)).
+    \label{eq:Nt}
+\end{equation}
+
+Since only $C_t$ is observed, fitting a smooth temporal model
+directly to the available counts without accounting for
+reporting delays would target the intensity of reported
+events, denoted by $\mu_t$, rather than the underlying
+event intensity $\lambda_t$. In particular, a model of the form
+\[
+    \log(\mu_t) = s(t)
+\]
+does not distinguish temporal variation in event occurrence
+from variation induced by incomplete reporting.
+
+To account for this distinction, we combine \autoref{eq:bin}
+with the Poisson model for $N_t$. By Poisson thinning,
+\[
+    C_t \sim \operatorname{P}(\rho_t\lambda_t),
+\]
+such that $\mu_t = \rho_t\lambda_t$. Combining this relationship
+with \autoref{eq:Nt} yields
+\begin{equation}
+    \log(\mu_t) = f(t) + \log(\rho_t).
+    \label{eq:offset_model}
+\end{equation}
+The term $\log(\rho_t)$ can therefore be incorporated as an
+offset in the model for the observed counts, allowing
+estimation of the underlying event intensity while accounting
+for incomplete reporting, as in \citet{schneble2021nowcasting}.
+
+
+
+Having estimated the reporting-delay distribution,
+we now turn to the estimation of the underlying
+event counts. To estimate the number of events that have occurred
+but have not yet been reported, we adopt a Bayesian
+hierarchical framework. Statistical approaches to
+adjusting for reporting delays have been developed
+by \cite{lawless1994adjustments}, while Bayesian
+nowcasting models have subsequently been proposed
+by \cite{hohle2014bayesian} and
+\cite{stoner2020multivariate}. Building on this literature, we employ a
+GP model for the underlying event counts,
+combined with the reporting-delay probabilities
+estimated in the previous subsection.
+The prior distribution is estimated from historical
+observations using an empirical Bayes approach \citep{xie2016optimal}.
+
+
+At observation time $T$, the number of events
+of type $k$ occurring in week $t$ that have
+already been reported is given by
+\begin{equation}
+    Y_{t,k}(T)
+    =
+    \sum_{d=0}^{\min(D,T-t)} n_{t,d,k}.
+    \label{eq:observed_count_type}
+\end{equation}
+Aggregating across the $K$ event types,
+the total number of reported events is $Y_t(T)
+    =
+    \sum_{k=1}^{K}Y_{t,k}(T)$
+and the corresponding number of unreported events is $U_t(T)=N_t-Y_t(T).$
+
+
+Our objective is to estimate $N_t$ using the
+observed counts and the reporting-delay
+distribution. We apply the procedure separately
+for each country, producing nowcasts for the
+$D$ most recent occurrence weeks. Let $\rho_{t,k}(T)$ denote the probability
+that an event of type $k$ occurring in week
+$t$ has been reported by observation time $T$.
+Using the event-type-specific cumulative
+reporting-delay distribution introduced in
+the previous subsection, we have
+\begin{equation}
+    \rho_{t,k}(T)
+    =
+    F_{t,k}\left(\min\{T-t,D\}\right),
+    \label{eq:reporting_completeness_type}
+\end{equation}.
+
+To obtain the aggregate reporting completeness,
+we marginalize over event types:
+\begin{equation}
+    \rho_t(T)
+    =
+    \sum_{k=1}^{K}
+    w_{t,k}\rho_{t,k}(T),
+    \label{eq:reporting_completeness}
+\end{equation}
+where $w_{t,k}$ denotes the proportion of
+events occurring in week $t$ that belong
+to event type $k$, with
+$\sum_{k=1}^{K}w_{t,k}=1$.
+
+This formulation incorporates differences
+in reporting delays across event types
+while retaining an aggregate occurrence
+model, thereby avoiding the need to estimate
+separate count processes for potentially
+sparse event-type-specific observations.
+
+\paragraph{Prior distribution of event counts.}
+
+We construct the prior using the 26 fully
+reported historical weeks ending at
+$r_{\max}=T-20$. The historical window is
+therefore
+
+\[
+\mathcal H(T)
+    =
+    \{T-45,\ldots,T-20\}.
+\]
+
+The historical sample mean and sample
+variance are
+\begin{equation}
+    \widehat\mu(T)
+    =
+    \frac{1}{26}
+    \sum_{r=T-45}^{T-20}Y_r(T)
+\end{equation}
+and
+\begin{equation}
+    \widehat v(T)
+    =
+    \frac{1}{25}
+    \sum_{r=T-45}^{T-20}
+    \left[Y_r(T)-\widehat\mu(T)\right]^2.
+\end{equation}
+We assume that all 26 historical weeks
+are available and that $\widehat\mu(T)>0$.
+
+We adopt a GP model:
+\begin{equation}
+    \lambda_t
+    \sim
+    \operatorname{Gamma}(\alpha_t,\beta_t),
+    \qquad
+    N_t\mid\lambda_t
+    \sim
+    \operatorname{Poisson}(\lambda_t),
+    \label{eq:gamma_poisson_prior}
+\end{equation}
+where $\alpha_t$ and $\beta_t$ are the
+Gamma shape and rate parameters, respectively.
+Marginally, $N_t$ follows a negative-binomial
+distribution with
+\begin{equation}
+    \mathbb E[N_t]
+    =
+    \frac{\alpha_t}{\beta_t},
+    \qquad
+    \operatorname{Var}(N_t)
+    =
+    \frac{\alpha_t}{\beta_t}
+    +
+    \frac{\alpha_t}{\beta_t^2}.
+    \label{eq:gamma_poisson_moments}
+\end{equation}
+
+We estimate the prior parameters by matching
+the theoretical moments of the GP
+mixture to the empirical mean and variance
+of the historical event counts. Matching the prior mean to the historical
+sample mean requires
+\begin{equation}
+    \frac{\widehat\alpha(T)}
+         {\widehat\beta(T)}
+    =
+    \widehat\mu(T).
+    \label{eq:prior_mean_matching}
+\end{equation}
+
+Under this constraint, the marginal variance
+is given by
+\begin{equation}
+    \operatorname{Var}(N_t)
+    =
+    \widehat\mu(T)
+    +
+    \frac{\widehat\mu(T)^2}
+         {\alpha(T)}.
+\end{equation}
+
+When the historical variance exceeds the
+mean, the method-of-moments estimates are
+\begin{equation}
+    \widehat\alpha(T)
+    =
+    \frac{\widehat\mu(T)^2}
+         {\widehat v(T)-\widehat\mu(T)},
+    \qquad
+    \widehat\beta(T)
+    =
+    \frac{\widehat\alpha(T)}
+         {\widehat\mu(T)}.
+    \label{eq:gamma_parameters}
+\end{equation}
+
+The GP mixture accommodates
+overdispersion, with the Poisson distribution
+arising as its limiting case when the
+Gamma shape parameter tends to infinity
+while its mean remains fixed. Consequently, when the historical variance
+does not exceed the historical mean, we
+adopt the limiting Poisson model with
+intensity $\widehat\mu(T)$. The resulting empirical-Bayes prior for
+the latent weekly intensity is therefore
+\begin{equation}
+    \lambda_t
+    \sim
+    \operatorname{Gamma}
+    \left(
+        \widehat\alpha(T),
+        \widehat\beta(T)
+    \right)
+\label{eq:prior}
+\end{equation}
+when $\widehat v(T)>\widehat\mu(T)$,
+and $\lambda_t=\widehat\mu(T)$ otherwise.
+
+The prior is estimated entirely from
+historical observations, without using
+the observed count of the target week.
+This approach assumes that the selected
+historical period provides useful
+information about the expected level and
+variability of event counts in week $t$ week $t$.
+
+\paragraph{Posterior inference and nowcasting.}
+
+We update the historical prior using
+the observed count $Y_t(T)$ and the
+reporting completeness probability
+$\rho_t(T)$. We treat the estimated prior
+parameters and reporting completeness
+probability as fixed. Conditional on $\lambda_t$, events are
+assumed to be independently reported by
+time $T$ with probability $\rho_t(T)$.
+By Poisson thinning,
+\begin{equation}
+    Y_t(T)\mid\lambda_t,\rho_t(T)
+    \sim
+    \operatorname{Poisson}
+    \left(\rho_t(T)\lambda_t\right).
+    \label{eq:observed_poisson}
+\end{equation}
+Combining this likelihood with
+Equation~\eqref{eq:prior} gives
+\begin{equation}
+\begin{aligned}
+    &\lambda_t\mid Y_t(T),\rho_t(T)
+    \sim
+    \operatorname{Gamma}
+    \left(
+        \widehat\alpha(T)+Y_t(T),
+        \widehat\beta(T)+\rho_t(T)
+    \right).
+\end{aligned}
+\label{eq:gamma_posterior}
+\end{equation}
+
+Poisson thinning implies that observed
+and unreported counts are conditionally
+independent given $\lambda_t$ and
+$\rho_t(T)$. Therefore,
+\begin{equation}
+\begin{aligned}
+    &U_t(T)\mid\lambda_t,Y_t(T),\rho_t(T)
+    \sim
+    \operatorname{Poisson}
+    \left([1-\rho_t(T)]\lambda_t\right).
+\end{aligned}
+\label{eq:unreported_poisson}
+\end{equation}
+
+Integrating over the posterior distribution
+of $\lambda_t$ yields
+\begin{equation}
+\begin{aligned}
+    &\mathbb E[
+        U_t(T)\mid Y_t(T),\rho_t(T)
+    ]=
+    [1-\rho_t(T)]
+    \frac{
+        \widehat\alpha(T)+Y_t(T)
+    }{
+        \widehat\beta(T)+\rho_t(T)
+    }.
+\end{aligned}
+\label{eq:expected_unreported}
+\end{equation}
+We use the posterior mean of the total
+count as the point nowcast:
+\begin{equation}
+    \widehat N_t(T)
+    =
+    Y_t(T)
+    +
+    [1-\rho_t(T)]
+    \frac{
+        \widehat\alpha(T)+Y_t(T)
+    }{
+        \widehat\beta(T)+\rho_t(T)
+    }.
+\label{eq:nowcast}
+\end{equation}
+The estimated total therefore consists
+of the observed count plus the posterior
+expected number of unreported events.
+
+For weeks at least 20 weeks old,
+$\rho_t(T)=1$ under our reporting-completeness
+assumption. In this case, $U_t(T)=0$ and
+$\widehat N_t(T)=Y_t(T)=N_t$.
+No nowcasting adjustment is required. For incompletely reported weeks, we quantify
+posterior uncertainty using $B=1000$
+% Monte Carlo simulations. For each
+% $b=1,\ldots,B$, we draw
+% \begin{equation}
+%     \lambda_t^{(b)}
+%     \sim
+%     \operatorname{Gamma}
+%     \left(
+%         \widehat\alpha_t+Y_t(T),
+%         \widehat\beta_t+\rho_t(T)
+%     \right),
+% \end{equation}
+% followed by
+% \begin{equation}
+%     U_t^{(b)}(T)
+%     \sim
+%     \operatorname{Poisson}
+%     \left(
+%         [1-\rho_t(T)]\lambda_t^{(b)}
+%     \right),
+% \end{equation}
+% and calculate
+% \begin{equation}
+%     N_t^{(b)}(T)
+%     =
+%     Y_t(T)+U_t^{(b)}(T).
+% \end{equation}
+
+The simulation average approximates
+the analytical point nowcast:
+\begin{equation}
+    \widehat N_t^{\mathrm{MC}}(T)
+    =
+    \frac{1}{B}
+    \sum_{b=1}^{B}N_t^{(b)}(T)
+    \approx
+    \widehat N_t(T).
+    \label{eq:mc_nowcast}
+\end{equation}
+We use Equation~\eqref{eq:nowcast} for
+the point estimate and the empirical
+2.5th and 97.5th percentiles of the
+simulated totals for a 95\% credible interval. These intervals account for posterior
+uncertainty in $\lambda_t$ and variation
+in the unreported count, conditional on
+the fitted prior parameters and reporting
+completeness. They do not incorporate
+uncertainty in the estimation of those
+quantities.
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[
+        width=\textwidth,
+        height=0.75\textheight,
+        keepaspectratio
+    ]{historical_validation_occurrence_time.pdf}
+    \caption{GP and offset nowcast, reports available on 3 November 2025, and counts in the archive through 23 March 2026; shaded bands show 95\% uncertainty intervals.}
+    \label{fig:nowcast}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[
+        width=\textwidth,
+        height=0.75\textheight,
+        keepaspectratio
+    ]{historical_validation_comparison.pdf}
+    \caption{Comparison of nowcasted values from offset and GP models with counts in the archive of 23 March 2026}
+    \label{fig:nowcast_valid}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[
+        width=\textwidth,
+        height=0.75\textheight,
+        keepaspectratio
+    ]{mse.pdf}
+    \caption{MSE comparison}
+    \label{fig:mse}
+\end{figure}
+
+\paragraph{Uncertainty quantification.}
+
+The posterior predictive distribution
+accounts for uncertainty in the latent
+event intensity and in the number of
+events that remain unreported, conditional
+on the estimated reporting completeness. To additionally account for uncertainty
+in the reporting-delay distribution,
+we model the reporting completeness
+probabilities using country-specific
+Beta distributions estimated from
+sufficiently mature historical events. The country-specific estimates are
+partially pooled toward the corresponding
+all-country reporting proportions. For each simulation, we draw a reporting
+completeness probability from the
+corresponding Beta distribution and
+generate the number of unreported
+events using the GP model. The resulting posterior predictive
+simulations provide a distribution
+of the total number of events
+occurring in each week. We use the
+2.5th and 97.5th percentiles of this
+distribution to construct 95\%
+predictive intervals.
+
+\section{Results}
+
+To evaluate the proposed GP model, we compare its nowcasts with those from the offset model of \cite{schneble2021nowcasting} also adopted in \cite{fritz2024statistical}, which serves as the baseline. \autoref{fig:nowcast} shows weekly conflict-event counts for occurrence weeks from 11 August to 27 October 2025, nowcast using the ACLED vintage downloaded on 3 November 2025. Results are presented for the Democratic Republic of the Congo (DRC), Nigeria, Sudan, and Tanzania. Model performance varies across countries, reflecting differences in reporting delays and conflict-event counts. The GP model has wider confidence intervals than the offset model because it accounts for uncertainty in both conflict intensity and reporting delays. The offset intervals reflect uncertainty in the estimated reporting-delay distribution.
+
+The largest discrepancies are observed for Nigeria, where boths models substantially underestimates the eventual event counts. One possible explanation is the temporal instability of reporting delays, suggesting that incorporating calendar-time effects into the reporting-delay model could improve nowcasting accuracy. In contrast, the GP model performs relatively well for Tanzania, capturing the timing of peaks and increases in conflict activity, the Offset model also captures the pick but overestimates it. These findings highlight the importance of accounting for country-specific reporting mechanisms when correcting provisional conflict-event counts.
+
+\autoref{fig:nowcast_valid} compares each model’s nowcast with the corresponding later-archive count. The dashed diagonal indicates perfect agreement. Triangles show counts available in the 3 November 2025 vintage, circles show GP estimates, and diamonds show offset estimates. When vintage counts differ substantially from later-archive counts, the offset estimates often appear to overcorrect relative to the GP estimates. This pattern is also reflected in \autoref{fig:mse}: for occurrence weeks aged 0--2 weeks at the vintage, the offset model has higher MSE than the GP model. In this validation, the GP model therefore performs better for the most recent weeks.
+
+An advantage of the GP empirical-Bayes framework is its ability to regularize estimates through the prior distribution, partially mitigating the instability associated with sparse event-type-specific counts. \textbf{(The event type nowcasts will be presented in the appendix)}
+
+\textbf{There are a lot more that remain to be developed here. Especially the robustness check. } 
+
+\section{Conclusion \& discussion}
+
+
+The proposed GP nowcasting framework currently
+accounts for heterogeneity in reporting delays across
+event types. Previous research has shown that reporting
+delays depend on several additional covariates.
+Incorporating these factors into the nowcasting model
+remains challenging, as stratification across multiple
+covariates can lead to sparse observations. Such
+heterogeneity may also contribute to the uncertainty
+and variation in nowcasting performance across countries.
+
+Future work will focus on the following extensions:
+
+\begin{itemize}
+    \item Incorporating additional covariates into
+    the reporting-delay model while addressing
+    the problem of data sparsity.
+
+    \item Conducting rolling-window evaluations
+    across historical data vintages to assess
+    predictive accuracy and uncertainty calibration.
+
+    \item Exploring a simpler joint modeling framework
+    in which the reporting-delay process and the
+    underlying event-occurrence intensity are
+    estimated simultaneously (reporting delay as offset). \citep{fritz2024statistical, schneble2021nowcasting} \textbf{(DONE)}
+\end{itemize}
+
+
+
+
+\bibliographystyle{apalike}
+\bibliography{references}
+\end{document}
+
+
