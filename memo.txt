@@ -597,509 +597,128 @@ realized total $Y_t$ conditional on the events already reported.
   \label{fig:intensity-smoothing-comparison}
 \end{figure}
 
-\clearpage
-\appendix
-\setcounter{secnumdepth}{2}
-\numberwithin{equation}{section}
-\section{Algebra for smoothing under delayed reporting}
-\label{app:smoothing-algebra}
 
-\subsection{Notation and assumptions}
-\label{app:notation}
 
-Fix a reporting cutoff $T$ and a finite occurrence-week grid $\mathcal T$.
-In this appendix write $C_t=C_t(T)$ and $\rho_t=\rho_t(T)$ to simplify
-notation. Assume $\lambda_t>0$, $0<\rho_t\leq1$, independent complete
-counts across $t$, and reporting thinnings independent across cohorts.
-The model is
-\begin{equation}
-  Y_t\sim\operatorname{Poisson}(\lambda_t),\qquad
-  C_t\mid Y_t\sim\operatorname{Binomial}(Y_t,\rho_t),\qquad
-  \lambda_t=\exp\{f(t)\}.
-  \label{eq:app-model}
-\end{equation}
-Here $f$ is the true log-intensity, not a fitted curve. Completeness is
-fixed and known until Section~\ref{app:estimated-rho}.
-The common-$F$ assumption in the main text implies $\rho_t=F(T-t)$;
-the algebra below also holds for known cohort-specific probabilities.
-Cohorts with $\rho_t=0$ are excluded from this comparison because the
-log offset is undefined and their observed count provides no direct
-information about their intensity. Completeness by $B$ is an assumption
-about the target population, not a rule for discarding late events.
+\textbf{The appendix is in the commit of this day on github}
 
-Represent a candidate log-intensity by
-\begin{equation}
-  f_{\boldsymbol\beta}(t)=\boldsymbol b_t^\top\boldsymbol\beta,
-  \qquad
-  \lambda_{\boldsymbol\beta,t}
-    =\exp\{f_{\boldsymbol\beta}(t)\},
-  \qquad
-  P_\kappa(\boldsymbol\beta)
-    =\frac{\kappa}{2}\boldsymbol\beta^\top S\boldsymbol\beta,
-  \label{eq:app-basis}
-\end{equation}
-where $\boldsymbol b_t$ is a common basis vector including an intercept,
-$S=S^\top\succeq0$, and $\kappa\geq0$ is fixed. Let $X$ have rows
-$\boldsymbol b_t^\top$, let $D_\rho=\operatorname{diag}(\rho_t)$, and
-write $\boldsymbol\lambda$, $\boldsymbol\lambda_{\boldsymbol\beta}$,
-$\boldsymbol Y$ and $\boldsymbol C$ for the corresponding vectors.
-The same candidate family is used to represent the observed mean in the
-na\"ive procedure; it is then not necessarily a model for the true
-complete intensity. All sums below are over $\mathcal T$ unless specified.
 
-\subsection{Poisson thinning and shared observations}
-\label{app:thinning}
+\subsection{Linear Algebra sprint}
 
-For an integer $c\geq0$, summing over the unobserved complete count gives
-\begin{align}
-  \Pr(C_t=c)
-  &=\sum_{y=c}^{\infty}
-    {y\choose c}\rho_t^c(1-\rho_t)^{y-c}
-    e^{-\lambda_t}\frac{\lambda_t^y}{y!} \notag\\
-  &=e^{-\lambda_t}\frac{(\rho_t\lambda_t)^c}{c!}
-    \sum_{k=0}^{\infty}
-      \frac{\{(1-\rho_t)\lambda_t\}^k}{k!} \notag\\
-  &=e^{-\rho_t\lambda_t}\frac{(\rho_t\lambda_t)^c}{c!}.
-  \label{eq:app-thinning-proof}
-\end{align}
-Thus $C_t\sim\operatorname{Poisson}(\rho_t\lambda_t)$, and
-\begin{equation}
-  \mathbb E(C_t)=\operatorname{Var}(C_t)=\rho_t\lambda_t,
-  \qquad
-  \log\mathbb E(C_t)=f(t)+\log\rho_t.
-  \label{eq:app-observed-moments}
-\end{equation}
-Because $C_t$ is part of $Y_t$, the two observations are not independent:
-\begin{align}
-  \operatorname{Cov}(Y_t,C_t)
-  &=\operatorname{Cov}\{Y_t,\mathbb E(C_t\mid Y_t)\} \notag\\
-  &=\operatorname{Cov}(Y_t,\rho_tY_t)
-    =\rho_t\lambda_t.
-  \label{eq:app-shared-covariance}
-\end{align}
-This covariance matters when comparing fits from the same complete and
-thinned observations.
+\subsubsection{Vector and linear combination}
 
-\subsection{Likelihoods, scores and curvature}
-\label{app:likelihoods}
+The main message here is how to fill up a space with a few vectors (span, linear combination,...). Creating closed subspace using vectors usually involves linear combination (such as convex hull). 
 
-The complete-data log-likelihood is
-\begin{equation}
-  \ell_{\mathrm{full}}(\boldsymbol\beta)
-    =\sum_t\{Y_t f_{\boldsymbol\beta}(t)
-             -\lambda_{\boldsymbol\beta,t}-\log(Y_t!)\}.
-  \label{eq:app-full-likelihood}
-\end{equation}
-The na\"ive model replaces $Y_t$ by $C_t$ without modifying the model mean:
-\begin{equation}
-  \ell_{\mathrm{naive}}(\boldsymbol\beta)
-    =\sum_t\{C_t f_{\boldsymbol\beta}(t)
-             -\lambda_{\boldsymbol\beta,t}-\log(C_t!)\}.
-  \label{eq:app-naive-likelihood}
-\end{equation}
-The offset model instead uses mean $\rho_t\lambda_{\boldsymbol\beta,t}$:
-\begin{align}
-  \ell_{\mathrm{offset}}(\boldsymbol\beta)
-    &=\sum_t\{C_t\log(\rho_t\lambda_{\boldsymbol\beta,t})
-              -\rho_t\lambda_{\boldsymbol\beta,t}-\log(C_t!)\}
-       \notag\\
-    &=\sum_t\{C_t f_{\boldsymbol\beta}(t)
-              -\rho_t\lambda_{\boldsymbol\beta,t}\}
-      +\sum_t\{C_t\log\rho_t-\log(C_t!)\}.
-  \label{eq:app-offset-likelihood}
-\end{align}
-The second sum is constant in $\boldsymbol\beta$. Define
-$L_j=\ell_j-P_\kappa$ for
-$j\in\{\mathrm{full},\mathrm{naive},\mathrm{offset}\}$, and let
-$\widehat{\boldsymbol\beta}_j$ maximize $L_j$ when a finite maximizer
-exists. This is the usual penalized-likelihood construction; see
-\href{https://doi.org/10.1080/01621459.2016.1180986}{Wood, Pya and
-S\"afken (2016)}, Section~3.1.
+Linear independence -> Basis -> Dimension
 
-Using
-$\partial\lambda_{\boldsymbol\beta,t}/\partial\boldsymbol\beta
- =\lambda_{\boldsymbol\beta,t}\boldsymbol b_t$,
-the penalized score vectors are
-\begin{align}
-  U_{\mathrm{full}}(\boldsymbol\beta)
-    &=X^\top(\boldsymbol Y-\boldsymbol\lambda_{\boldsymbol\beta})
-      -\kappa S\boldsymbol\beta, \label{eq:app-score-full}\\
-  U_{\mathrm{naive}}(\boldsymbol\beta)
-    &=X^\top(\boldsymbol C-\boldsymbol\lambda_{\boldsymbol\beta})
-      -\kappa S\boldsymbol\beta, \label{eq:app-score-naive}\\
-  U_{\mathrm{offset}}(\boldsymbol\beta)
-    &=X^\top(\boldsymbol C-D_\rho\boldsymbol\lambda_{\boldsymbol\beta})
-      -\kappa S\boldsymbol\beta. \label{eq:app-score-offset}
-\end{align}
-The negative Hessians are
-\begin{align}
-  H_{\mathrm{full}}(\boldsymbol\beta)
-   =H_{\mathrm{naive}}(\boldsymbol\beta)
-    &=X^\top\operatorname{diag}(\lambda_{\boldsymbol\beta,t})X
-      +\kappa S, \label{eq:app-hessian-full}\\
-  H_{\mathrm{offset}}(\boldsymbol\beta)
-    &=X^\top\operatorname{diag}(\rho_t\lambda_{\boldsymbol\beta,t})X
-      +\kappa S. \label{eq:app-hessian-offset}
-\end{align}
-With full column rank of $X$, these matrices are positive definite.
-Hence a finite maximizer, when it exists, is unique. Strict concavity
-alone does not ensure a finite sample maximizer: for example, an
-unpenalized intercept can diverge when every observed count is zero.
+\subsubsection{Matrices as linear transformations}
 
-\subsection{Expected criteria and their divergence representation}
-\label{app:population}
+A matrix $A \in \mathbb{R}^{n \times p} $ defines a linear mapping
+\[
+A: \mathbb{R}^p \to \mathbb{R}^n
+\]
 
-Write $Q_j(\boldsymbol\beta)=\mathbb E\{L_j(\boldsymbol\beta)\}$.
-After dropping constants independent of $\boldsymbol\beta$,
-\begin{align}
-  Q_{\mathrm{full}}(\boldsymbol\beta)
-    &=\sum_t\{\lambda_t f_{\boldsymbol\beta}(t)
-              -\lambda_{\boldsymbol\beta,t}\}
-      -P_\kappa(\boldsymbol\beta), \label{eq:app-Q-full}\\
-  Q_{\mathrm{naive}}(\boldsymbol\beta)
-    &=\sum_t\{\rho_t\lambda_t f_{\boldsymbol\beta}(t)
-              -\lambda_{\boldsymbol\beta,t}\}
-      -P_\kappa(\boldsymbol\beta), \label{eq:app-Q-naive}\\
-  Q_{\mathrm{offset}}(\boldsymbol\beta)
-    &=\sum_t\rho_t\{\lambda_t f_{\boldsymbol\beta}(t)
-                    -\lambda_{\boldsymbol\beta,t}\}
-      -P_\kappa(\boldsymbol\beta). \label{eq:app-Q-offset}
-\end{align}
-These are expected fitting criteria, not the expectations of the fitted
-coefficients. In general,
-$\arg\max_{\boldsymbol\beta}\mathbb E\{L_j(\boldsymbol\beta)\}
- \ne\mathbb E(\widehat{\boldsymbol\beta}_j)$.
+So the number of row of a matrix defines where a vector will be mapped. Where the vector that the matrix will map comes from is defined by the number of column of a matrix. 
 
-For positive $a,b$, define
-\begin{equation}
-  d(a,b)=a\log(a/b)+b-a.
-  \label{eq:app-divergence}
-\end{equation}
-Let $r=b/a$. Then $d(a,b)=a\{r-1-\log r\}\geq0$, because
-$\log r\leq r-1$, with equality only at $r=1$. Further,
-\begin{equation}
-  -d(a,b)=a\log b-b+(a-a\log a).
-  \label{eq:app-divergence-expansion}
-\end{equation}
-The parenthesized term is constant in $b$. Applying this identity to
-\eqref{eq:app-Q-full}--\eqref{eq:app-Q-offset} shows that maximizing
-$Q_j$ is equivalent to minimizing
-\begin{align}
-  R_{\mathrm{full}}(\boldsymbol\beta)
-    &=\sum_t d(\lambda_t,\lambda_{\boldsymbol\beta,t})
-      +P_\kappa(\boldsymbol\beta), \label{eq:app-R-full}\\
-  R_{\mathrm{naive}}(\boldsymbol\beta)
-    &=\sum_t d(\rho_t\lambda_t,\lambda_{\boldsymbol\beta,t})
-      +P_\kappa(\boldsymbol\beta), \label{eq:app-R-naive}\\
-  R_{\mathrm{offset}}(\boldsymbol\beta)
-    &=\sum_t\rho_t d(\lambda_t,\lambda_{\boldsymbol\beta,t})
-      +P_\kappa(\boldsymbol\beta). \label{eq:app-R-offset}
-\end{align}
-For the offset case this also follows from the exact identity
-$d(\rho_t\lambda_t,\rho_t\lambda_{\boldsymbol\beta,t})
- =\rho_t d(\lambda_t,\lambda_{\boldsymbol\beta,t})$.
-Thus the offset restores the complete-data mean within each discrepancy
-term while retaining completeness-dependent weights. These weights are
-the correct consequence of the observation model; they are not an
-additional adjustment chosen by the analyst.
+There are two interpretations of a matrix:
 
-\subsection{A precise advantage of the offset}
-\label{app:target-proof}
+\begin{itemize}
+    \item Column int: \[ Ax = x_1a_1 + x_2a_2 + \dots + x_pa_p\]
+    \item Row int: \[ Ax = \begin{pmatrix}
+        r_1^\top x \\
+        r_2^\top x \\
+        \vdots \\
+        r_n^\top x
+    \end{pmatrix} \] where $r_k^\top$ is the k-th row of $A$ 
+\end{itemize}
 
-\paragraph{Proposition.}
-Suppose $X$ has full column rank, includes an intercept, $\kappa=0$, and
-there exists $\boldsymbol\beta_0$ such that
-$\lambda_t=\lambda_{\boldsymbol\beta_0,t}$ for every fitted cohort.
-Then the complete-data and offset expected criteria have the same unique
-maximizer $\boldsymbol\beta_0$. If any fitted cohort has $\rho_t<1$,
-$\boldsymbol\beta_0$ is not a maximizer of the na\"ive expected criterion.
+Matrices can be also considered geometrically by 2 intuitive pictures.
 
-\paragraph{Proof.}
-At $\boldsymbol\beta_0$, every divergence term in
-\eqref{eq:app-R-full} and~\eqref{eq:app-R-offset} is zero. Each term is
-nonnegative and each $\rho_t$ is positive, so both objectives attain their
-minimum zero there. Any other minimizer must satisfy
-$\lambda_{\boldsymbol\beta,t}=\lambda_t$ for all $t$. Taking logarithms
-gives $X\boldsymbol\beta=X\boldsymbol\beta_0$, and full column rank
-implies $\boldsymbol\beta=\boldsymbol\beta_0$.
+\begin{enumerate}
+    \item Matrices as transformation. They serve as a way to linearly transform the space that we have. Rotate, make it bigger,...
+    \item Matrices as translation. We can use matrices to translate between two perspectives (two spaces with different basis). If the basis is different then the coordinate system will also be different. It is difficult to discuss when the language is not the same. One vector in my system will be expressed differently in other people's system even if it points at the same place. A matrix helps us translate which vector others mean to me. $Au$ is the translation of the $u$ others mean in my language, $A$ here is a matrix whose columns are the basis of other's language. $A^{-1}u$ is the translation from my language to others by what I mean by $u$ in my language. 
+\end{enumerate}
 
-For the na\"ive criterion, differentiating with respect to the intercept
-coefficient gives
-\begin{equation}
-  \left.
-  \frac{\partial R_{\mathrm{naive}}(\boldsymbol\beta)}
-       {\partial\beta_{\mathrm{int}}}
-  \right|_{\boldsymbol\beta=\boldsymbol\beta_0}
-  =\sum_t(1-\rho_t)\lambda_t>0,
-  \label{eq:app-naive-target-derivative}
-\end{equation}
-whenever at least one $\rho_t<1$. Therefore $\boldsymbol\beta_0$ is not
-stationary and cannot minimize $R_{\mathrm{naive}}$. Equivalently, a
-sufficiently small decrease in the intercept reduces its objective.
-\hfill$\square$
+When we have 2 spaces but we want to do the same transformation it is essensial to understand 2). For example turning 90° to the left means in my language should be appropriately translated so that others understand it too. If the transformation is $M$ in my language and $A$ the basis matrix, the transformation in their language is $A^{-1}MA$
 
-This proposition identifies a population-target advantage under its
-stated conditions. It is not a consistency theorem, an exact finite-sample
-bias result, or a claim that the offset fit is always closer to the
-realized complete-data smoother. In the special case $\rho_t=1$ for all
-$t$, $C_t=Y_t$ almost surely and all three sample criteria coincide.
+\subsubsection{The four fundamental subspaces}
 
-\subsection{What changes with penalization or an imperfect basis}
-\label{app:penalty}
+VERY IMPORTANT FOR STATISTICS
 
-Taking expectations of the score vectors gives the exact equations
-\begin{align}
-  \mathbb E\{U_{\mathrm{full}}(\boldsymbol\beta)\}
-    &=X^\top(\boldsymbol\lambda-\boldsymbol\lambda_{\boldsymbol\beta})
-      -\kappa S\boldsymbol\beta, \label{eq:app-expected-score-full}\\
-  \mathbb E\{U_{\mathrm{naive}}(\boldsymbol\beta)\}
-    &=X^\top(D_\rho\boldsymbol\lambda-\boldsymbol\lambda_{\boldsymbol\beta})
-      -\kappa S\boldsymbol\beta, \label{eq:app-expected-score-naive}\\
-  \mathbb E\{U_{\mathrm{offset}}(\boldsymbol\beta)\}
-    &=X^\top D_\rho(\boldsymbol\lambda-\boldsymbol\lambda_{\boldsymbol\beta})
-      -\kappa S\boldsymbol\beta. \label{eq:app-expected-score-offset}
-\end{align}
-Even if $\boldsymbol\lambda=\boldsymbol\lambda_{\boldsymbol\beta_0}$,
-the full and offset expected scores at $\boldsymbol\beta_0$ equal
-$-\kappa S\boldsymbol\beta_0$. They need not vanish. The na\"ive expected
-score additionally contains
-$X^\top(D_\rho-I)\boldsymbol\lambda$.
-If $S\boldsymbol\beta_0=0$, the full and offset population targets remain
-$\boldsymbol\beta_0$ for any fixed $\kappa\geq0$ under the same rank
-conditions; this is a special case, not a general property of penalized fits.
+What is the meaning of a rank? what are the 4 spaces? why are they important?
 
-If the true log-intensity is outside the chosen spline space, even with
-$\kappa=0$, the full and offset procedures minimize different projections:
-\begin{equation}
-  \sum_t d(\lambda_t,\lambda_{\boldsymbol\beta,t})
-  \quad\text{and}\quad
-  \sum_t\rho_t d(\lambda_t,\lambda_{\boldsymbol\beta,t}).
-  \label{eq:app-projection-difference}
-\end{equation}
-For varying $\rho_t$, their minimizers can differ. This is approximation
-weighting, distinct from the na\"ive procedure's change of mean target.
-With nonzero penalty, the differing likelihood weights also change the
-balance between fit and regularization. Common basis dimension alone
-therefore does not imply common effective smoothing.
+A matrix $A \in \mathbb{R}^{n \times p}$ takes input from $\mathbb{R}^p$ and makes output int $\mathbb{R}^n$. Here $\mathbb{R}^n$ and $\mathbb{R}^p$ are just ambient spaces. It doesn't mean that they will be filled up by the vectors we take as inputs and outputs. Well, the input space might be filled but a lot of them might give the same output. If just two different vectors give the same output then it means there will be infinitely many of them. 
+Take different $u$ and $v$,
+\[
+Au = Av \\
+A(u-v) = 0 \\
+A \alpha(u-v) =0 \\
+\]
+So it means that any vector $u+ \alpha (u-v)$ will be mapped to $v$ and there are infinitely many of them. This means that there is a direction that we can ignore because changing into this direction will give us the same input. Essentially there are 4 important spaces we need to know. Where exactly did we get the input from? Which direction in this space can we ignore? Where will we get the output? 
 
-\subsection{Information loss and local bias and variance}
-\label{app:information}
+% However, the subspace from which we take our vectors have to be a VECTOR SPACE so they must be the span of some vectors. They have dimension then. 
 
-Under correct specification, define the unpenalized information matrices
-at $\boldsymbol\beta_0$ by
-\begin{equation}
-  I_{\mathrm{full}}=X^\top\operatorname{diag}(\lambda_t)X,
-  \qquad
-  I_{\mathrm{offset}}=X^\top\operatorname{diag}(\rho_t\lambda_t)X.
-  \label{eq:app-information-matrices}
-\end{equation}
-These are both the negative expected likelihood Hessians and the
-covariances of the corresponding unpenalized scores. For any vector
-$\boldsymbol v$,
-\begin{equation}
-  \boldsymbol v^\top(I_{\mathrm{full}}-I_{\mathrm{offset}})\boldsymbol v
-   =\sum_t(1-\rho_t)\lambda_t
-      (\boldsymbol b_t^\top\boldsymbol v)^2\geq0.
-  \label{eq:app-information-order}
-\end{equation}
-Hence $I_{\mathrm{offset}}\preceq I_{\mathrm{full}}$ in the
-positive-semidefinite order. The offset does not recreate the information
-in the missing reports.
+% This is where the rank comes in. The rank is the dimension of where we EXACTLY took all of the vectors and where we'll find the output. These places are called column and row space. 
 
-For a local description of estimation error, write
-$A_j=I_j+\kappa S$ for $j\in\{\mathrm{full},\mathrm{offset}\}$ and define
-\begin{equation}
-  \boldsymbol\varepsilon_{\mathrm{full}}
-    =X^\top(\boldsymbol Y-\boldsymbol\lambda),\qquad
-  \boldsymbol\varepsilon_{\mathrm{offset}}
-    =X^\top(\boldsymbol C-D_\rho\boldsymbol\lambda).
-  \label{eq:app-score-noise}
-\end{equation}
-A first-order expansion of the score equation around
-$\boldsymbol\beta_0$ yields
-\begin{align}
-  \boldsymbol0=U_j(\widehat{\boldsymbol\beta}_j)
-    &\approx U_j(\boldsymbol\beta_0)
-               -A_j(\widehat{\boldsymbol\beta}_j-\boldsymbol\beta_0),
-       \notag\\
-  \widehat{\boldsymbol\beta}_j-\boldsymbol\beta_0
-    &\approx A_j^{-1}
-        (\boldsymbol\varepsilon_j-\kappa S\boldsymbol\beta_0).
-  \label{eq:app-local-expansion}
-\end{align}
-Consequently,
-\begin{align}
-  \mathbb E(\widehat{\boldsymbol\beta}_j)-\boldsymbol\beta_0
-    &\approx-A_j^{-1}\kappa S\boldsymbol\beta_0,
-      \label{eq:app-local-bias}\\
-  \operatorname{Var}(\widehat{\boldsymbol\beta}_j)
-    &\approx A_j^{-1}I_jA_j^{-1}.
-      \label{eq:app-local-variance}
-\end{align}
-These are local linear approximations for a fixed penalty, not exact
-finite-sample moments. They require a well-posed fit sufficiently close
-to the expansion point; they can be poor with low counts, severe
-penalization or near-singular information. Related local
-penalized-likelihood expansions are discussed by
-\href{https://doi.org/10.1080/01621459.2016.1180986}{Wood, Pya and
-S\"afken (2016)}, Section~5.
+To properly understand it we strat with the column space. This is where every output lies. 
 
-For completeness, the na\"ive local expansion about
-$\boldsymbol\beta_0$ would have $A_{\mathrm{naive}}=I_{\mathrm{full}}+\kappa S$
-and the additional expected-score term
-$\boldsymbol a=X^\top(D_\rho-I)\boldsymbol\lambda$:
-\begin{equation}
-  \widehat{\boldsymbol\beta}_{\mathrm{naive}}-\boldsymbol\beta_0
-   \approx A_{\mathrm{naive}}^{-1}
-    \{\boldsymbol\varepsilon_{\mathrm{offset}}+
-      \boldsymbol a-\kappa S\boldsymbol\beta_0\}.
-  \label{eq:app-naive-local-expansion}
-\end{equation}
-The noise covariance here is $I_{\mathrm{offset}}$, not
-$I_{\mathrm{full}}$. When incompleteness makes the na\"ive population
-optimum far from $\boldsymbol\beta_0$, this expansion is inappropriate;
-a local analysis should instead be performed around that procedure's
-own population optimum. The exact divergence comparison above does not
-require this approximation.
+COLUMN SPACE
 
-\subsection{Comparison with the fitted complete-data benchmark}
-\label{app:paired-comparison}
+\[ \mathcal{C}(A) = \{Ax : x\in \mathbb{R}^p\} \]
 
-The benchmark is estimated from observations that overlap with those used
-by the incomplete-data procedures. From~\eqref{eq:app-shared-covariance},
-\begin{equation}
-  \operatorname{Cov}(\boldsymbol\varepsilon_{\mathrm{full}},
-                     \boldsymbol\varepsilon_{\mathrm{offset}})
-      =I_{\mathrm{offset}}.
-  \label{eq:app-cross-score-covariance}
-\end{equation}
-Let
-$\boldsymbol\Delta=\widehat{\boldsymbol\beta}_{\mathrm{offset}}
- -\widehat{\boldsymbol\beta}_{\mathrm{full}}$.
-Subtracting~\eqref{eq:app-local-expansion} for the two fits gives
-\begin{equation}
-  \mathbb E(\boldsymbol\Delta)
-   \approx (A_{\mathrm{full}}^{-1}-A_{\mathrm{offset}}^{-1})
-            \kappa S\boldsymbol\beta_0,
-  \label{eq:app-paired-mean}
-\end{equation}
-with approximate covariance
-\begin{align}
-  V_\Delta={}&
-    A_{\mathrm{offset}}^{-1}I_{\mathrm{offset}}A_{\mathrm{offset}}^{-1}
-    +A_{\mathrm{full}}^{-1}I_{\mathrm{full}}A_{\mathrm{full}}^{-1}
-    \notag\\
-    &-A_{\mathrm{offset}}^{-1}I_{\mathrm{offset}}A_{\mathrm{full}}^{-1}
-     -A_{\mathrm{full}}^{-1}I_{\mathrm{offset}}A_{\mathrm{offset}}^{-1}.
-  \label{eq:app-paired-covariance}
-\end{align}
-At $\kappa=0$, this simplifies to
-\begin{equation}
-  V_\Delta=I_{\mathrm{offset}}^{-1}-I_{\mathrm{full}}^{-1}\succeq0,
-  \label{eq:app-paired-unpenalized}
-\end{equation}
-provided both information matrices are positive definite. The matrix
-simplification is exact for the displayed approximation, but it does not
-make the approximation an exact sampling covariance.
+This is just a linear combination of the columns. This is where every possible output lies.
 
-On the intensity scale, a first-order Taylor expansion gives
-\begin{equation}
-  \widehat\lambda_{\mathrm{offset}}(t)
-   -\widehat\lambda_{\mathrm{full}}(t)
-   \approx\lambda_t\boldsymbol b_t^\top\boldsymbol\Delta.
-  \label{eq:app-intensity-difference}
-\end{equation}
-Thus a local approximation to its mean squared size is
-\begin{equation}
-  \mathbb E\!\left[
-    \{\widehat\lambda_{\mathrm{offset}}(t)
-     -\widehat\lambda_{\mathrm{full}}(t)\}^2\right]
-  \approx\lambda_t^2
-    \left\{\boldsymbol b_t^\top V_\Delta\boldsymbol b_t
-      +(\boldsymbol b_t^\top\boldsymbol\delta)^2\right\},
-  \label{eq:app-benchmark-mse}
-\end{equation}
-where $\boldsymbol\delta$ is the right-hand side of
-\eqref{eq:app-paired-mean}. This describes discrepancy from an estimated
-benchmark, not error relative to the true $\lambda_t$. It supplies no
-universal ordering between the na\"ive and offset fits. Paired empirical
-comparisons are required to assess their actual finite-sample behavior.
+ROW SPACE 
 
-\subsection{Estimated completeness and selected penalties}
-\label{app:estimated-rho}
+\[ \mathcal{C}(A^\top) = \{A^\top x : x\in \mathbb{R}^n\} \]
 
-The preceding exact identities and local expansions condition on known
-$\boldsymbol\rho$ and a fixed $\kappa$. To describe the effect of replacing
-$\boldsymbol\rho$ by $\widehat{\boldsymbol\rho}$, hold the counts, basis
-and penalty fixed and consider the offset score equation
-\begin{equation}
-  U(\boldsymbol\beta,\boldsymbol\rho)
-   =X^\top\{\boldsymbol C-D_\rho
-                   \boldsymbol\lambda_{\boldsymbol\beta}\}
-       -\kappa S\boldsymbol\beta=\boldsymbol0.
-  \label{eq:app-rho-score}
-\end{equation}
-At a regular solution $\widehat{\boldsymbol\beta}_{\mathrm{offset}}$
-using baseline $\boldsymbol\rho$, define
-\begin{equation}
-  \widehat H
-    =X^\top\operatorname{diag}
-       (\rho_t\lambda_{\widehat{\boldsymbol\beta}_{\mathrm{offset}},t})X
-       +\kappa S.
-  \label{eq:app-rho-hessian}
-\end{equation}
-Since
-$\partial U/\partial\boldsymbol\rho^\top
- =-X^\top\operatorname{diag}(\lambda_{\boldsymbol\beta,t})$,
-implicit differentiation gives the first-order perturbation
-\begin{equation}
-  \widehat{\boldsymbol\beta}(\widehat{\boldsymbol\rho})
-   -\widehat{\boldsymbol\beta}(\boldsymbol\rho)
-  \approx -\widehat H^{-1}X^\top
-       \operatorname{diag}
-          (\lambda_{\widehat{\boldsymbol\beta}_{\mathrm{offset}},t})
-       (\widehat{\boldsymbol\rho}-\boldsymbol\rho).
-  \label{eq:app-rho-perturbation}
-\end{equation}
-All derivatives are evaluated at the baseline solution, not at an
-independently fitted new model. The approximation requires small
-perturbations and an invertible Hessian.
+The row space summarizes the input. It contains the directions the transformation can distinguish. If two vectors are in the row space they get transformed into two different vector. 
 
-For example, write the linear approximation as
-$\boldsymbol\eta-G\boldsymbol e$, where
-$\boldsymbol\eta$ is the known-completeness coefficient error,
-$\boldsymbol e=\widehat{\boldsymbol\rho}-\boldsymbol\rho$, and
-$G=\widehat H^{-1}X^\top
-\operatorname{diag}(\lambda_{\widehat{\boldsymbol\beta}_{\mathrm{offset}},t})$.
-Treating $G$ as fixed in this linearization, its covariance is
-\begin{align}
-  \operatorname{Var}(\boldsymbol\eta-G\boldsymbol e)
-    ={}&\operatorname{Var}(\boldsymbol\eta)
-       +G\operatorname{Var}(\boldsymbol e)G^\top \notag\\
-       &-\operatorname{Cov}(\boldsymbol\eta,\boldsymbol e)G^\top
-        -G\operatorname{Cov}(\boldsymbol e,\boldsymbol\eta).
-  \label{eq:app-rho-variance}
-\end{align}
-When completeness and intensity are learned from shared data, the cross
-terms cannot generally be discarded. Similarly, choosing a smoothing
-parameter from the data introduces randomness beyond the fixed-$\kappa$
-analysis. Neither uncertainty is included automatically by treating a
-fitted offset and a selected penalty as fixed.
+\textbf{Now why is that the case? }
 
-\subsection{Scope of the conclusions}
-\label{app:scope}
+Recall that the matrix multiplication with a vector $x$ can be considered as dot product of the rows with $x$. 
+We want to find the vectors which will be mapped into different vectors in the column space. 
 
-The offset corrects the observation mean under the stated thinning model.
-With known positive completeness, an identifiable correctly specified
-basis and no penalty, it shares the complete-data population target;
-the na\"ive fit does not when reporting is incomplete. Penalization,
-approximation, sampling variation and estimation of completeness can
-nevertheless make the fitted curves differ. No exact finite-sample
-superiority or pointwise mean-squared-error ordering has been established.
-The results are for the Poisson model; applications using a negative
-binomial likelihood require their corresponding likelihood and
-uncertainty calculations. Finally, estimating $\lambda_t$ is distinct
-from predicting the realized total $Y_t$ conditional on the observed
-count, which is the subject of the nowcasting model.
+Two inputs produce $x$ and $y$ the same output if $Ax = Ay$ this implies that $A(x-y)=0$. It means that $A\alpha (x-y)=0$ for all $\alpha$. And $x$ and $x+\alpha(x-y)$ have the same output. SO this indicates that there are some directions we can move without changing the output.
+This direction is ofc along $u$ st $Au=0$. Whenever we have a vector and move in this direction, we have the same output. Moving in the direction means we add it. If we have vector $x$ then we add $\alpha u$ so that $x+\alpha u$ for all $\alpha$. This $u$ represents the Null Space or Ker(A)
+We need to find vectors that can't reach each other through this direction. And the most natural is taking the orthogonal of this direction. Two distinct points on this orthogonal space can't be reach by this direction. Therefore they also have different output.
+Now let's find that orthogonal of null space.
+Since \[Au = 0 \\
+\begin{pmatrix}
+    r_1^\top u \\
+    r_2^\top u \\
+    \vdots \\
+    r_n^\top u
+\end{pmatrix} =
+\begin{pmatrix}
+    0 \\
+    0 \\
+    \vdots \\
+    0
+\end{pmatrix}
+\] 
+
+Therefore the rows of the matrix are orthogonal to the null space, their span as well ofc. But are they the only one?
+Take $x$ from the null space then $Ax=0$. $x$ has to be orthogonal to each row hence null space is subset of the orthogonal of rows (and span of rows). Hence the orthogonal of null space is the row space. 
+The row space is then the set of all vectors with distinct output.
+
+IMP: A vector in row space PLUS any vector in null space gives the same output $A(x + Ker(A)) =y$
+
+NB: the Ker(A) is a direction. So it can be one vector and the whole direction in this vector. Or two with different direction and all of their linear combination (easy to check)...
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Memo_plot/memo_lesson/row_space.png}
+\end{figure}
+
+NULL SPACE: Already discussed above 
+\[
+\mathcal{N}(A) = {x \in \mathbb{R}^p: Ax = 0}
+\]
+
+LEFT NULL SPACE: Orthogonal to column space
+\[
+\mathcal{N}(A^\top) = {x \in \mathbb{R}^n: A^\top x = 0}
+\]
+
 
 \end{document}
