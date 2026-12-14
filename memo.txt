@@ -721,4 +721,34 @@ LEFT NULL SPACE: Orthogonal to column space
 \]
 
 
+\section{Dec 4, 2026}
+
+\subsection{Paper plan}
+
+\begin{itemize}
+    \item Talk about the problem with delayed data: intensity. 
+    \item Introduce the nowcasting
+    \item Talk about all of the challenges for the nowcasting: holiday, trend change,..
+    \item Introduce a new one taking into account all of it. (we also need to do the uncertainty quantification). 
+    \item Evaluation: rolling window
+\end{itemize}
+
+
+\section{Dec 14, 2026}
+
+\subsection{Change data structure}
+
+The occurrence week = Monday of the week of occurrence. \\
+The report week = Monday of the week of report. \\
+The minimum delay is 1. Having delay = 0 is very rare and if it happens we just change it into 1. \\
+T is the Monday of the week of download. But in the nowcasting we present from T-1 since the minimum of D is 1.\\
+To construct the data for our nowcasting we take the timestamp $\le$ T .
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.5\linewidth]{tableau/tabl_1.pdf}
+    \label{fig:placeholder}
+\end{figure}
+
+
 \end{document}

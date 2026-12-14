@@ -23,18 +23,16 @@ D <- 6
 ##choose a tuesday
 
 T_start <- as.Date("2026-04-14")
+T_start <- floor_date(T_start, unit = "week", week_start = 1)
 ###Number of rolling window
-N <- 15
+N <- 10
 T_end <- T_start + N
 
-# Minimum cohort age for delay-model estimation
-M <- D
-
 ##Window for delay estimation
-W <- 10
+W <- 20
 
 ##Nowcast window
-NW <- D+5
+NW <- D
 
 ###STore comparison
 
@@ -45,6 +43,10 @@ comparison_data <- data.frame(n = numeric(),
                               date = numeric())
 
 pdf("all_plots.pdf", width = 10, height = 6)
+
+###store rho
+
+rho_vec <- c()
 
 for (i in 1:N){
   
@@ -57,12 +59,6 @@ for (i in 1:N){
   # ============================================================
   
   # Define weekly intervals relative to T
-  week_T <- function(date) {
-    T - 7 * floor(
-      as.numeric(T - as.Date(date)) / 7
-    )
-  }
-  
   
   all_events <- data %>%
     mutate(
@@ -73,21 +69,19 @@ for (i in 1:N){
     ) %>%
     arrange(timestamp_date) %>%
     mutate(
-      occurence_week = week_T(event_date),
-      report_week = week_T(timestamp_date),
+      occurence_week = floor_date(event_date, unit = "week", week_start = 1),
+      report_week = floor_date(timestamp_date, unit = "week", week_start = 1),
       delay_week = as.integer(
         (report_week - occurence_week) / 7
       )
     ) %>%
-    filter(delay_week <= 2*D)
+    filter(delay_week <= D)
   
   # Reconstruct vintage T
   
   df <- all_events %>%
     filter(
       timestamp_date <= T,
-      event_date <= T,
-      delay_week >= 0
     )
   
   
@@ -98,7 +92,7 @@ for (i in 1:N){
   # Mature occurrence cohorts
   
   mature <- df %>%
-    filter(occurence_week <= T-M*7 & occurence_week >= T-(M+W-1)*7) 
+    filter(occurence_week <= T-D*7 & occurence_week >= T-(D+W-1)*7) 
   
   
   x <- mature$delay_week
@@ -172,6 +166,7 @@ for (i in 1:N){
       rho_upper = pmin(1, rho + 2 * se)
     )
   
+  rho_vec <- c(rho_vec, as.numeric(delay_cdf$rho[1]))
   ###Table 
   
   regression_table <- df %>%
@@ -342,3 +337,8 @@ ggsave(
   units = "in",
   device = cairo_pdf
 )
+
+
+###plot rho
+
+plot(rho_vec)
