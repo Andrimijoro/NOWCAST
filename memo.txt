@@ -720,6 +720,7 @@ LEFT NULL SPACE: Orthogonal to column space
 \mathcal{N}(A^\top) = {x \in \mathbb{R}^n: A^\top x = 0}
 \]
 
+Continue later.
 
 \section{Dec 4, 2026}
 
@@ -750,5 +751,47 @@ To construct the data for our nowcasting we take the timestamp $\le$ T .
     \label{fig:placeholder}
 \end{figure}
 
+\subsection{Maximum delay}
+
+\begin{enumerate}
+    \item Fix D
+    \item Discard every event s.t. delay > D
+    \item  Compare nowcast with $N_t = \sum_{k=1}^D n_{t,k}$
+\end{enumerate}
+
+OR
+
+\begin{enumerate}
+    \item Fix D
+    \item Fix M s.t. $M \ge D$
+    \item Discard every event s.t. delay > M
+    \item Censor at D
+    \item  Compare nowcast with $\tilde{N_t} = \sum_{k=1}^M n_{t,k}$
+\end{enumerate}
+
+\subsection{Holiday break}
+
+Let $H+i$ denote the weeks of holiday where $i=0, \dots, k-1$. At $H+k$ we have the first report after the holidays. We need to recover the events that were supposed to be reported during those holidays. 
+
+The due reports during the holiday concern not only the occurred events during that time but also the delayed events that happened before the holiday but were supposed to be reported then. Therefore it concerns the events that happened $H-D, H-D+1, \dots, H, \dots, H+k-1$. The following plot represents that:
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.6\linewidth]{Memo_plot/holiday_plot.pdf}
+    \label{fig:placeholder}
+\end{figure}
+
+Therefore the number of events of $H+i$ reported at $H+k$ corresponds to 
+\begin{equation}
+    R_{H+i}(H+k) = \sum_{j=1}^{\min (k-i, D)} n_{H+i,j} - \sum_{j=1}^{-i-1} n_{H+i,j} \mathbb{1}_{\{i < 0\}} \\ \text{ for } -D\le i < k-1.
+\end{equation}
+
+ 
+We need to recover $n_{H+i,j}$ for all $-D \le i \le k-i$ and $\max(-i, 1) \le j \le \min(D, k-i)$ from the $R_{H+i}(H+k)$. 
+
+To do so we just estimate the reverse hazard $\mathbb{P}(d=j\mid d \le j)$ using the data before the holiday. From this we calculate the report during the holiday from (with the right assumption)
+\[
+n_{H+i,j} = R_{H+i}(H+k) \cdot \mathbb{P}(d=j \mid \max(-i, 1) \le d \le \min(D, k-i))
+\]
 
 \end{document}
