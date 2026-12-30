@@ -794,4 +794,37 @@ To do so we just estimate the reverse hazard $\mathbb{P}(d=j\mid d \le j)$ using
 n_{H+i,j} = R_{H+i}(H+k) \cdot \mathbb{P}(d=j \mid \max(-i, 1) \le d \le \min(D, k-i))
 \]
 
+I NEED TO MAKE THIS MORE MATHEMATICALLY SOUND.
+
+\section{Dec 30, 2026}
+
+\subsection{Plan of the paper}
+
+\begin{enumerate}
+    \item Introduce the general framework of the nowcasting model.
+    \begin{enumerate}
+        \item Define nowcasting.
+        \item Motivate the need for nowcasting using the reporting triangle.
+        \item Distinguish between reported and not-yet-reported events.
+        \item Introduce a unified modelling framework for reported and
+              not-yet-reported events.
+        \item Provide a simple illustrative example.
+    \end{enumerate}
+
+    \item Discuss the impact of holiday breaks on nowcasting.
+    \begin{enumerate}
+        \item Compare nowcasting performance during periods with and
+              without holiday breaks.
+        \item Propose a method that accounts for holiday breaks in
+              the reporting process.
+        \item Demonstrate how accounting for holiday breaks improves
+              nowcasting performance.
+    \end{enumerate}
+\end{enumerate}
+
+\subsection{Edit of the paper}
+
+The edition of the chapter about NOWCAST is done. Next work is to present all of the results. 
+
+
 \end{document}
